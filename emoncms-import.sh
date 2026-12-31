@@ -187,6 +187,18 @@ if [ -d "${import_location}/phptimeseries" ]; then
     fi
 fi
 
+if [ -d "${import_location}/phpfiwa" ]; then
+    echo "Restore phpfiwa data folder..."
+    if [ -f "/.dockerenv" ]; then
+        rm -rf "${database_path}/phpfiwa" 2> /dev/null
+        mv "${import_location}/phpfiwa" "${database_path}/phpfiwa"
+    else
+        sudo rm -rf "${database_path}/phpfiwa" 2> /dev/null
+        sudo mv "${import_location}/phpfiwa" "${database_path}/phpfiwa"
+        sudo chown -R www-data:root "${database_path}/phpfiwa"
+    fi
+fi
+
 # cleanup
 if [ -f "/.dockerenv" ]; then
     rm "${import_location}/emoncms.sql"
@@ -208,6 +220,13 @@ if [ -f "${import_location}/emonhub.conf" ]; then
     else
         echo "WARNING: emonhub.conf found in backup, but no emonHub directory (${emonhub_config_path}) found"
     fi
+fi
+
+# Emoncms settings.ini / settings.php are left in place for reference and are
+# not restored automatically because they describe the source system.
+if [ -f "${import_location}/settings.ini" ] || [ -f "${import_location}/settings.php" ]; then
+    echo "Note: Emoncms settings from the backup are held in ${import_location}/"
+    echo "      and are not restored automatically, they belong to the source system."
 fi
  
 # Start with blank emonhub.conf
